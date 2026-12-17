@@ -67,19 +67,20 @@ class SiakangLulusanService extends SiakangApiClient
 
         try {
             if (class_exists(\App\Models\Mahasiswa::class) && \App\Models\Mahasiswa::exists()) {
+                $like = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
                 $query = \App\Models\Mahasiswa::with('prodi')->where('is_lulus', true);
 
                 if ($search !== '') {
-                    $query->where(function ($q) use ($search) {
-                        $q->where('nama', 'like', "%{$search}%")
-                          ->orWhere('nim', 'like', "%{$search}%");
+                    $query->where(function ($q) use ($search, $like) {
+                        $q->where('nama', $like, "%{$search}%")
+                          ->orWhere('nim', $like, "%{$search}%");
                     });
                 }
 
                 if ($kodeProdi !== '') {
-                    $query->whereHas('prodi', function ($q) use ($kodeProdi) {
-                        $q->where('kode_prodi', 'like', "%{$kodeProdi}%")
-                          ->orWhere('nama_prodi', 'like', "%{$kodeProdi}%");
+                    $query->whereHas('prodi', function ($q) use ($kodeProdi, $like) {
+                        $q->where('kode_prodi', $like, "%{$kodeProdi}%")
+                          ->orWhere('nama_prodi', $like, "%{$kodeProdi}%");
                     });
                 }
 

@@ -1226,6 +1226,169 @@ function initTirtaAgentChats() {
             }
         };
 
+        const parseCellValue = (text) => {
+            const raw = String(text ?? '').trim();
+            if (raw === '' || raw === '-') return raw;
+            // Konversi angka berformat ribuan (2.162 / 2,162) ke Number agar bisa langsung diolah di Excel,
+            // tapi jangan ubah NIM/NIP/kode panjang yang diawali 0 atau >= 9 digit.
+            if (/^\d{1,3}([.,]\d{3})+$/.test(raw)) {
+                const digits = raw.replace(/[.,]/g, '');
+                if (digits.length < 9 && !digits.startsWith('0')) {
+                    return Number(digits);
+                }
+            }
+            if (/^\d+$/.test(raw) && raw.length < 9 && !(raw.length > 1 && raw.startsWith('0'))) {
+                return Number(raw);
+            }
+            return raw;
+        };
+
+        const tableToMatrix = (tableEl) => {
+            const rows = [];
+            tableEl.querySelectorAll('tr').forEach((tr) => {
+                const row = [];
+                tr.querySelectorAll('th, td').forEach((cell) => {
+                    row.push(parseCellValue(cell.textContent));
+                });
+                if (row.length > 0) rows.push(row);
+            });
+            return rows;
+        };
+
+        const deriveTableTitle = (tableEl, index) => {
+            let prev = tableEl.previousElementSibling;
+            while (prev) {
+                if (/^H[1-6]$/.test(prev.tagName)) {
+                    const txt = prev.textContent.trim();
+                    if (txt) return txt;
+                }
+                prev = prev.previousElementSibling;
+            }
+            return `Tabel ${index + 1}`;
+        };
+
+        const sanitizeFilename = (title) => {
+            const slug = String(title || 'data')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '')
+                .slice(0, 50);
+            const dateStr = new Date().toISOString().slice(0, 10);
+            return `satudata-${slug || 'data'}-${dateStr}.xlsx`;
+        };
+
+        const sanitizeSheetName = (title, fallbackIndex) => {
+            const clean = String(title || `Sheet ${fallbackIndex + 1}`)
+                .replace(/[\\/*?:[\]]/g, '')
+                .trim()
+                .slice(0, 31);
+            return clean || `Sheet ${fallbackIndex + 1}`;
+        };
+
+        const buildWorksheet = (XLSX, matrix) => {
+            const ws = XLSX.utils.aoa_to_sheet(matrix);
+            const colWidths = [];
+            matrix.forEach((row) => {
+                row.forEach((val, colIdx) => {
+                    const len = String(val ?? '').length;
+                    colWidths[colIdx] = Math.min(45, Math.max(colWidths[colIdx] || 10, len + 3));
+                });
+            });
+            ws['!cols'] = colWidths.map((wch) => ({ wch }));
+            return ws;
+        };
+
+        const exportTablesToExcel = async (tableItems, filename) => {
+            const XLSX = await import('xlsx');
+            const wb = XLSX.utils.book_new();
+            const usedNames = new Set();
+
+            tableItems.forEach((item, idx) => {
+                const matrix = tableToMatrix(item.table);
+                if (matrix.length === 0) return;
+
+                let sheetName = sanitizeSheetName(item.title, idx);
+                if (usedNames.has(sheetName)) {
+                    sheetName = `${sheetName.slice(0, 27)}_${idx + 1}`;
+                }
+                usedNames.add(sheetName);
+
+                const ws = buildWorksheet(XLSX, matrix);
+                XLSX.utils.book_append_sheet(wb, ws, sheetName);
+            });
+
+            if (wb.SheetNames.length > 0) {
+                XLSX.writeFile(wb, filename);
+            }
+        };
+
+        const attachExcelDownloadButtons = (bubble) => {
+            const tables = Array.from(bubble.querySelectorAll('table'));
+            if (tables.length === 0) return;
+
+            const tableItems = tables.map((table, idx) => ({
+                table,
+                title: deriveTableTitle(table, idx),
+            }));
+
+            tableItems.forEach((item) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'my-2.5 overflow-x-auto rounded-xl border border-slate-200';
+                item.table.parentNode.insertBefore(wrapper, item.table);
+                wrapper.appendChild(item.table);
+
+                const actions = document.createElement('div');
+                actions.className = 'mt-1.5 mb-3 flex items-center justify-end';
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600';
+                btn.innerHTML = '<i class="fa-solid fa-file-excel text-emerald-700"></i><span>Download Excel (.xlsx)</span>';
+                btn.addEventListener('click', async () => {
+                    btn.disabled = true;
+                    const prevHtml = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-emerald-700"></i><span>Menyiapkan...</span>';
+                    try {
+                        await exportTablesToExcel([item], sanitizeFilename(item.title));
+                    } catch (err) {
+                        console.error('Gagal export Excel:', err);
+                    } finally {
+                        btn.disabled = false;
+                        btn.innerHTML = prevHtml;
+                    }
+                });
+
+                actions.appendChild(btn);
+                wrapper.insertAdjacentElement('afterend', actions);
+            });
+
+            if (tableItems.length > 1) {
+                const allWrap = document.createElement('div');
+                allWrap.className = 'mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-end';
+
+                const allBtn = document.createElement('button');
+                allBtn.type = 'button';
+                allBtn.className = 'inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600';
+                allBtn.innerHTML = `<i class="fa-solid fa-file-excel"></i><span>Download Semua Tabel (${tableItems.length} sheet .xlsx)</span>`;
+                allBtn.addEventListener('click', async () => {
+                    allBtn.disabled = true;
+                    const prevHtml = allBtn.innerHTML;
+                    allBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyiapkan...</span>';
+                    try {
+                        await exportTablesToExcel(tableItems, sanitizeFilename('laporan-tirtaagent'));
+                    } catch (err) {
+                        console.error('Gagal export semua tabel Excel:', err);
+                    } finally {
+                        allBtn.disabled = false;
+                        allBtn.innerHTML = prevHtml;
+                    }
+                });
+
+                allWrap.appendChild(allBtn);
+                bubble.appendChild(allWrap);
+            }
+        };
+
         const addMessage = (content, role) => {
             if (typing) {
                 typing.classList.add('hidden');
@@ -1256,6 +1419,7 @@ function initTirtaAgentChats() {
                     a.target = '_blank';
                     a.rel = 'noopener noreferrer';
                 });
+                attachExcelDownloadButtons(bubble);
             } else {
                 bubble.textContent = content;
             }

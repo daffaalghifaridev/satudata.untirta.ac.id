@@ -16,7 +16,7 @@ return [
 
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
-    ],
+    ],  
 
     'resend' => [
         'key' => env('RESEND_API_KEY'),
@@ -65,5 +65,40 @@ return [
         'cf_clearance' => env('SIPP_CF_CLEARANCE'),
         'user_agent' => env('SIPP_API_USER_AGENT'),
         'cookie' => env('SIPP_API_COOKIE'),
+    ],
+
+    'simpati' => [
+        'base_url' => env('SIMPATI_API_BASE_URL'),
+        'token' => env('SIMPATI_API_TOKEN'),
+        'email' => env('SIMPATI_API_EMAIL'),
+        'password' => env('SIMPATI_API_PASSWORD'),
+    ],
+
+    'siamiu' => [
+        'base_url' => env('SIAMIU_API_BASE_URL'),
+        'token' => env('SIAMIU_API_TOKEN'),
+        'email' => env('SIAMIU_API_EMAIL'),
+        'password' => env('SIAMIU_API_PASSWORD'),
+        'device_name' => env('SIAMIU_API_DEVICE_NAME'),
+    ],
+
+    'kkm' => [
+        'base_url' => env('KKM_API_BASE_URL'),
+        'token' => env('KKM_API_TOKEN'),
+        'email' => env('KKM_API_EMAIL'),
+        'password' => env('KKM_API_PASSWORD'),
+        'device_name' => env('KKM_API_DEVICE_NAME'),
+    ],
+
+    'sikerma' => [
+        'base_url' => env('SIKERMA_API_BASE_URL'),
+        'token' => env('SIKERMA_API_TOKEN'),
+    ],
+
+    'spmi' => [
+        'base_url' => env('SPMI_API_BASE_URL'),
+        'token' => env('SPMI_API_TOKEN'),
+        'client_id' => env('SPMI_API_CLIENT_ID'),
+        'client_secret' => env('SPMI_API_CLIENT_SECRET'),
     ],
 ];

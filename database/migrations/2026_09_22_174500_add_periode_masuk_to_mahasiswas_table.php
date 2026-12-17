@@ -22,15 +22,13 @@ return new class extends Migration
             }
         });
 
-        // Isi kolom dari payload untuk baris yang sudah ada. Ekspresi JSON berbeda
-        // antar driver (SQLite tidak punya JSON_UNQUOTE) dan basis data uji memang
-        // mulai dari tabel kosong, jadi backfill hanya dijalankan pada MySQL; baris
-        // yang belum terisi tetap terhitung lewat cadangan di query aplikasi.
-        if (DB::connection()->getDriverName() === 'mysql') {
+        // Isi kolom dari payload untuk baris yang sudah ada pada PostgreSQL;
+        // basis data uji (SQLite) mulai dari tabel kosong.
+        if (DB::connection()->getDriverName() === 'pgsql') {
             DB::table('mahasiswas')
                 ->whereNull('periode_masuk')
                 ->whereNotNull('payload')
-                ->update(['periode_masuk' => DB::raw('JSON_UNQUOTE(JSON_EXTRACT(payload, \'$.periode_masuk\'))')]);
+                ->update(['periode_masuk' => DB::raw("payload->>'periode_masuk'")]);
         }
     }
 

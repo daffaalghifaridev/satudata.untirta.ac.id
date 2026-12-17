@@ -20,7 +20,7 @@ class SyncSippCommand extends Command
                             {--limit=25 : Jumlah dosen maksimum pada mode --portofolio}
                             {--pages=5 : Jumlah halaman maksimum per jenis portofolio}';
 
-    protected $description = 'Sinkronisasi seluruh 7 data kinerja luaran ilmiah SIPP dari API / JSON ke Database MySQL';
+    protected $description = 'Sinkronisasi seluruh 7 data kinerja luaran ilmiah SIPP dari API / JSON ke Database PostgreSQL';
 
     public function handle(SIPPService $sippService): int
     {

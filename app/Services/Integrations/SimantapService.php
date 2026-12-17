@@ -152,7 +152,7 @@ class SimantapService extends AbstractApiClient
     }
 
     /**
-     * Ambil daftar lokasi unik teragregasi langsung dari MySQL (hanya ~350 baris dari total 97.715 data).
+     * Ambil daftar lokasi unik teragregasi langsung dari PostgreSQL (hanya ~350 baris dari total 97.715 data).
      * Mencegah fatal error memory exhaustion (128MB limit) pada PHP.
      */
     protected function getDistinctLocations(): array

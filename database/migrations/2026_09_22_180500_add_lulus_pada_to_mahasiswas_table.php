@@ -22,14 +22,13 @@ return new class extends Migration
             }
         });
 
-        // Backfill dari payload. Hanya dijalankan pada MySQL (SQLite tidak punya
-        // JSON_UNQUOTE) dan hanya untuk nilai yang benar-benar berbentuk tanggal.
-        if (DB::connection()->getDriverName() === 'mysql') {
-            $tanggal = "COALESCE(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.tanggal_lulus')), JSON_UNQUOTE(JSON_EXTRACT(payload, '$.tanggal_ijazah')))";
+        // Backfill dari payload pada PostgreSQL untuk nilai yang berbentuk tanggal YYYY-MM-DD.
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            $tanggal = "COALESCE(payload->>'tanggal_lulus', payload->>'tanggal_ijazah')";
 
             DB::statement(
-                "update mahasiswas set lulus_pada = {$tanggal} "
-                . "where lulus_pada is null and payload is not null and {$tanggal} regexp '^[0-9]{4}-[0-9]{2}-[0-9]{2}'"
+                "update mahasiswas set lulus_pada = CAST({$tanggal} AS DATE) "
+                . "where lulus_pada is null and payload is not null and {$tanggal} ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'"
             );
         }
     }

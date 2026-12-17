@@ -24,6 +24,42 @@
             'active' => request()->is('pegawai*'),
             'icon' => 'fa-solid fa-users',
         ],
+        [
+            'name' => 'Layanan Bahasa',
+            'url' => '/simpati',
+            'active' => request()->is('simpati*'),
+            'icon' => 'fa-solid fa-language',
+        ],
+        [
+            'name' => 'Audit Mutu',
+            'url' => '/siamiu',
+            'active' => request()->is('siamiu*'),
+            'icon' => 'fa-solid fa-clipboard-check',
+        ],
+        [
+            'name' => 'KKM',
+            'url' => '/kkm',
+            'active' => request()->is('kkm*'),
+            'icon' => 'fa-solid fa-people-group',
+        ],
+        [
+            'name' => 'Kerjasama',
+            'url' => '/kerjasama',
+            'active' => request()->is('kerjasama*'),
+            'icon' => 'fa-solid fa-handshake',
+        ],
+        [
+            'name' => 'PMB',
+            'url' => '/pmb',
+            'active' => request()->is('pmb*'),
+            'icon' => 'fa-solid fa-user-graduate',
+        ],
+        [
+            'name' => 'SPMI',
+            'url' => '/spmi',
+            'active' => request()->is('spmi*'),
+            'icon' => 'fa-solid fa-award',
+        ],
     ];
 @endphp
 

@@ -17,13 +17,7 @@ return new class extends Migration
 
         $driver = DB::connection()->getDriverName();
 
-        if ($driver === 'mysql') {
-            DB::statement(
-                "update mahasiswas set is_lulus = 1 "
-                . "where lulus_pada is not null "
-                . "or (payload is not null and JSON_UNQUOTE(JSON_EXTRACT(payload, '$._source_endpoint')) = '/v2/mahasiswa/lulusan')"
-            );
-        } elseif ($driver === 'pgsql') {
+        if ($driver === 'pgsql') {
             DB::statement(
                 "update mahasiswas set is_lulus = true "
                 . "where lulus_pada is not null "

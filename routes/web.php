@@ -3,7 +3,13 @@
 use App\Http\Controllers\Academic\AkademikController;
 use App\Http\Controllers\Academic\MonitoringPerkuliahanController;
 use App\Http\Controllers\Assets\AsetController;
+use App\Http\Controllers\Kerjasama\KerjasamaController;
+use App\Http\Controllers\Kkm\KkmController;
 use App\Http\Controllers\Pegawai\PegawaiController;
+use App\Http\Controllers\Pmb\PmbController;
+use App\Http\Controllers\Siamiu\SiamiuController;
+use App\Http\Controllers\Simpati\SimpatiController;
+use App\Http\Controllers\Spmi\SpmiController;
 use App\Http\Controllers\Integration\SIPPController;
 use App\Http\Controllers\Integration\TirtaAgentController;
 use Illuminate\Support\Facades\Route;
@@ -67,3 +73,33 @@ Route::post('/sumber-data/pemicu', [\App\Http\Controllers\DataSourceController::
     ->name('sumber-data.pemicu');
 
 Route::get('/sipp/publikasi-pegawai', [SIPPController::class, 'getPublikasiByNip']);
+
+Route::prefix('simpati')->name('simpati.')->group(function () {
+    Route::get('/', [SimpatiController::class, 'index'])->name('index');
+    Route::get('/jalur/{jalurId}', [SimpatiController::class, 'jalurDetail'])->name('jalur.detail');
+    Route::get('/jadwal', [SimpatiController::class, 'jadwal'])->name('jadwal');
+    Route::get('/statistik', [SimpatiController::class, 'statistik'])->name('statistik');
+});
+
+Route::prefix('siamiu')->name('siamiu.')->group(function () {
+    Route::get('/', [SiamiuController::class, 'index'])->name('index');
+    Route::get('/fakultas/{fakultasId}', [SiamiuController::class, 'fakultasDetail'])->name('fakultas.detail');
+});
+
+Route::prefix('kkm')->name('kkm.')->group(function () {
+    Route::get('/', [KkmController::class, 'index'])->name('index');
+    Route::get('/jenis/{jenisKkmId}', [KkmController::class, 'jenisDetail'])->name('jenis.detail');
+});
+
+Route::prefix('kerjasama')->name('kerjasama.')->group(function () {
+    Route::get('/', [KerjasamaController::class, 'index'])->name('index');
+});
+
+Route::prefix('pmb')->name('pmb.')->group(function () {
+    Route::get('/', [PmbController::class, 'index'])->name('index');
+});
+
+Route::prefix('spmi')->name('spmi.')->group(function () {
+    Route::get('/', [SpmiController::class, 'index'])->name('index');
+    Route::get('/fakultas/{fakultasId}', [SpmiController::class, 'fakultasDetail'])->name('fakultas.detail');
+});

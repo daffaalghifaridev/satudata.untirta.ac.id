@@ -131,7 +131,7 @@ class SimpegPegawaiService extends AbstractApiClient
     }
 
     /**
-     * Revalidasi data pegawai dari API SIMPEG dan update ke database MySQL pegawais
+     * Revalidasi data pegawai dari API SIMPEG dan update ke database PostgreSQL pegawais
      */
     public function syncPegawaiFromApi(string $cacheKey, array $params = []): array
     {
@@ -191,7 +191,7 @@ class SimpegPegawaiService extends AbstractApiClient
             return [];
         }
 
-        // Sinkronisasi pembaruan ke database MySQL pegawais
+        // Sinkronisasi pembaruan ke database PostgreSQL pegawais
         try {
             $batch = [];
             $now = now();

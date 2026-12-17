@@ -78,7 +78,7 @@
                     <div
                         class="max-w-[86%] rounded-2xl rounded-tl-md bg-white p-4 text-sm leading-6 text-slate-700 shadow-sm ring-1 ring-slate-200">
                         <p class="font-semibold text-slate-900">Halo, saya TirtaAgent.</p>
-                        <p class="mt-1">Saya bisa bantu membaca data akademik, aset, pegawai, dan navigasi SATUDATA.
+                        <p class="mt-1">Saya bisa bantu membaca data akademik, PMB, KKM, aset, pegawai, layanan bahasa (SIMPATI), audit mutu (SIAMIU), kerjasama (SIKERMA), dan navigasi SATUDATA.
                         </p>
                     </div>
                 </div>

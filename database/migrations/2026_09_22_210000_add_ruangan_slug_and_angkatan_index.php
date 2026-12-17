@@ -24,14 +24,7 @@ return new class extends Migration
 
         $driver = DB::connection()->getDriverName();
 
-        if ($driver === 'mysql') {
-            if (!Schema::hasColumn('asets', 'ruangan_slug')) {
-                DB::statement(
-                    "ALTER TABLE asets ADD COLUMN ruangan_slug VARCHAR(255) "
-                    . "GENERATED ALWAYS AS (CONCAT('RUANG-', UPPER(REGEXP_REPLACE(SUBSTRING_INDEX(lokasi_lengkap, ' - ', -1), '[^a-zA-Z0-9]+', '-')))) STORED"
-                );
-            }
-        } elseif ($driver === 'pgsql') {
+        if ($driver === 'pgsql') {
             if (!Schema::hasColumn('asets', 'ruangan_slug')) {
                 DB::statement(
                     "ALTER TABLE asets ADD COLUMN ruangan_slug VARCHAR(255) "
