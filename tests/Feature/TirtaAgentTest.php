@@ -6,7 +6,13 @@ use App\Ai\Agents\TirtaAgent;
 use App\Ai\Tools\GetAcademicStats;
 use App\Ai\Tools\GetActiveStudentStats;
 use App\Ai\Tools\GetAssetStats;
+use App\Ai\Tools\GetKerjasamaStats;
+use App\Ai\Tools\GetKkmStats;
 use App\Ai\Tools\GetPegawaiStats;
+use App\Ai\Tools\GetPmbStats;
+use App\Ai\Tools\GetSiamiuStats;
+use App\Ai\Tools\GetSimpatiStats;
+use App\Ai\Tools\GetSpmiStats;
 use App\Ai\Tools\SearchActiveStudents;
 use App\Ai\Tools\SearchGraduates;
 use App\Ai\Tools\SearchPegawai;
@@ -25,7 +31,7 @@ class TirtaAgentTest extends TestCase
         $agent = new TirtaAgent();
         $tools = iterator_to_array($agent->tools());
 
-        $this->assertCount(8, $tools);
+        $this->assertCount(14, $tools);
         $toolClasses = array_map(fn($t) => get_class($t), $tools);
 
         $this->assertContains(GetAcademicStats::class, $toolClasses);
@@ -36,6 +42,12 @@ class TirtaAgentTest extends TestCase
         $this->assertContains(SearchPegawai::class, $toolClasses);
         $this->assertContains(GetAssetStats::class, $toolClasses);
         $this->assertContains(SearchPublications::class, $toolClasses);
+        $this->assertContains(GetSimpatiStats::class, $toolClasses);
+        $this->assertContains(GetSiamiuStats::class, $toolClasses);
+        $this->assertContains(GetKkmStats::class, $toolClasses);
+        $this->assertContains(GetKerjasamaStats::class, $toolClasses);
+        $this->assertContains(GetPmbStats::class, $toolClasses);
+        $this->assertContains(GetSpmiStats::class, $toolClasses);
     }
 
     public function test_get_academic_stats_returns_dynamic_json_without_hardcoding(): void
